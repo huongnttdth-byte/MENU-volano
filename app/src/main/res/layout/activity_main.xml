@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#080D17" android:fillViewport="true">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="24dp">
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="VOLANO" android:textColor="#F8FAFC" android:textSize="32sp"
+            android:textStyle="bold" android:letterSpacing="0.14" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Precision Engine  •  FF Global / MAX / VN"
+            android:textColor="#94A3B8" android:textSize="13sp" />
+
+        <View android:layout_width="match_parent" android:layout_height="1dp"
+            android:layout_marginTop="20dp" android:layout_marginBottom="20dp"
+            android:background="#1F2937" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:background="#111827" android:orientation="vertical" android:padding="18dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="1. Overlay Permission" android:textColor="#F8FAFC"
+                android:textSize="16sp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvOverlayStatus" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="WAIT"
+                android:textColor="#F59E0B" android:textSize="12sp" android:layout_marginTop="4dp" />
+            <Button android:id="@+id/btnOverlay" android:layout_width="match_parent"
+                android:layout_height="48dp" android:layout_marginTop="10dp"
+                android:text="Grant Overlay" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:background="#111827"
+            android:orientation="vertical" android:padding="18dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="2. Touch Engine (Accessibility)" android:textColor="#F8FAFC"
+                android:textSize="16sp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvA11yStatus" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="OFF"
+                android:textColor="#F59E0B" android:textSize="12sp" android:layout_marginTop="4dp" />
+            <Button android:id="@+id/btnA11y" android:layout_width="match_parent"
+                android:layout_height="48dp" android:layout_marginTop="10dp"
+                android:text="Open Accessibility" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:background="#111827"
+            android:orientation="vertical" android:padding="18dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="3. Shizuku Engine (ESP + Fire Trigger)" android:textColor="#F8FAFC"
+                android:textSize="16sp" android:textStyle="bold" />
+            <TextView android:id="@+id/tvShizukuStatus" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="OFF"
+                android:textColor="#F59E0B" android:textSize="12sp" android:layout_marginTop="4dp" />
+            <Button android:id="@+id/btnShizuku" android:layout_width="match_parent"
+                android:layout_height="48dp" android:layout_marginTop="10dp"
+                android:text="Grant Shizuku" />
+        </LinearLayout>
+
+        <Button android:id="@+id/btnStart" android:layout_width="match_parent"
+            android:layout_height="58dp" android:layout_marginTop="24dp"
+            android:text="LAUNCH VOLANO" android:textColor="#080D17"
+            android:textStyle="bold" android:textSize="15sp" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:gravity="center"
+            android:text="ESP + Fire Trigger cần Shizuku  •  Aim chỉ cần Accessibility"
+            android:textColor="#64748B" android:textSize="11sp" />
+    </LinearLayout>
+</ScrollView>
