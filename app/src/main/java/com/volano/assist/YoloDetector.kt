@@ -24,21 +24,42 @@ data class Detection(
 class YoloDetector(
     private val context: Context,
     private val modelFile: String = "yolov8n_custom.tflite",
-    private val inputSize: Int = 640,
-    private val numClasses: Int = 2,
+    private var inputSize: Int = 640,
+    private var numClasses: Int = 2,
     private val confThreshold: Float = 0.35f,
     private val iouThreshold: Float = 0.45f
 ) {
     private var interpreter: Interpreter? = null
-    private val anchors = 8400
-    private val outCh = 4 + numClasses
+    private var anchors = 8400
+    private var outCh = 4 + numClasses
+    private var isCoco = false
 
     fun init(): Boolean = try {
         interpreter = Interpreter(loadMappedFile(modelFile), Interpreter.Options().apply {
-            setNumThreads(4); setUseXNNPACK(true)
+            setNumThreads(4)
+            setUseXNNPACK(true)
         })
+
+        // Tự đọc shape input/output để nhận diện COCO 80 lớp hay custom 2 lớp
+        val inp = interpreter?.getInputTensor(0)
+        val out = interpreter?.getOutputTensor(0)
+        val inShape = inp?.shape()
+        val outShape = out?.shape()
+
+        if (inShape != null && inShape.size >= 3) {
+            inputSize = inShape[1]
+        }
+        if (outShape != null && outShape.size >= 3) {
+            outCh = outShape[1]
+            anchors = outShape[2]
+            numClasses = outCh - 4
+            isCoco = (numClasses == 80)
+        }
         true
-    } catch (_: Throwable) { interpreter = null; false }
+    } catch (_: Throwable) {
+        interpreter = null
+        false
+    }
 
     private fun loadMappedFile(name: String): MappedByteBuffer {
         val fd = context.assets.openFd(name)
@@ -72,17 +93,35 @@ class YoloDetector(
 
         val raw = ArrayList<Detection>()
         for (a in 0 until anchors) {
-            var bestCls = -1; var bestScore = 0f
-            for (c in 0 until numClasses) {
-                val s = o[4 + c][a]
-                if (s > bestScore) { bestScore = s; bestCls = c }
-            }
-            if (bestScore < confThreshold) continue
+            var bestCls = -1
+            var bestScore = 0f
 
-            val cx = o[0][a] * sx; val cy = o[1][a] * sy
-            val w = o[2][a] * sx; val h = o[3][a] * sy
+            if (isCoco) {
+                // COCO: chỉ lấy class 0 = person
+                val s = o[4][a]
+                if (s < confThreshold) continue
+                bestCls = 0
+                bestScore = s
+            } else {
+                for (c in 0 until numClasses) {
+                    val s = o[4 + c][a]
+                    if (s > bestScore) {
+                        bestScore = s
+                        bestCls = c
+                    }
+                }
+                if (bestScore < confThreshold) continue
+            }
+
+            val cx = o[0][a] * sx
+            val cy = o[1][a] * sy
+            val w = o[2][a] * sx
+            val h = o[3][a] * sy
             val rect = RectF(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
-            val isHead = numClasses >= 2 && bestCls == 0
+
+            // COCO: person là toàn thân → isHead = false (đỉnh hộp tự làm head proxy)
+            // Custom 2 lớp: class 0 = head, class 1 = body
+            val isHead = if (isCoco) false else (numClasses >= 2 && bestCls == 0)
             raw.add(Detection(rect, bestScore, bestCls, isHead))
         }
 
@@ -104,7 +143,8 @@ class YoloDetector(
         val bottomBand = max(0, ((boxScreen.top - boxScreen.height() * 0.08f) * ky).toInt())
         if (right <= left || bottomBand <= topBand) return 100
 
-        var red = 0; var total = 0
+        var red = 0
+        var total = 0
         for (y in topBand..bottomBand step 2) {
             for (x in left..right step 2) {
                 val p = bmp.getPixel(x, y)
@@ -124,21 +164,28 @@ class YoloDetector(
         val s = list.sortedByDescending { it.confidence }.toMutableList()
         val keep = ArrayList<Detection>()
         while (s.isNotEmpty()) {
-            val b = s.removeAt(0); keep.add(b)
+            val b = s.removeAt(0)
+            keep.add(b)
             s.removeAll { iou(b.bbox, it.bbox) > iouThreshold }
         }
         return keep
     }
 
     private fun iou(a: RectF, b: RectF): Float {
-        val ix1 = max(a.left, b.left); val iy1 = max(a.top, b.top)
-        val ix2 = min(a.right, b.right); val iy2 = min(a.bottom, b.bottom)
-        val iw = max(0f, ix2 - ix1); val ih = max(0f, iy2 - iy1)
+        val ix1 = max(a.left, b.left)
+        val iy1 = max(a.top, b.top)
+        val ix2 = min(a.right, b.right)
+        val iy2 = min(a.bottom, b.bottom)
+        val iw = max(0f, ix2 - ix1)
+        val ih = max(0f, iy2 - iy1)
         val inter = iw * ih
         if (inter <= 0f) return 0f
         val ua = a.width() * a.height() + b.width() * b.height() - inter
         return inter / ua
     }
 
-    fun close() { interpreter?.close(); interpreter = null }
+    fun close() {
+        interpreter?.close()
+        interpreter = null
+    }
 }
