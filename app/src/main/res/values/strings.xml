@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Volano</string>
+    <string name="accessibility_desc">Volano touch engine for aim assist.</string>
+</resources>
