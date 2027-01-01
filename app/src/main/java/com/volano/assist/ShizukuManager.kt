@@ -5,8 +5,8 @@ import android.content.Context
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.os.IBinder
-import dev.rikka.shizuku.Shizuku
-import dev.rikka.shizuku.ShizukuProvider
+import rikka.shizuku.Shizuku
+import rikka.shizuku.ShizukuProvider
 
 object ShizukuManager {
 
