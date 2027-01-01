@@ -15,12 +15,17 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Setup Gradle 8.8
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
 
-      - name: Auto-generate YOLO LiteRT model
+      - name: Auto-generate YOLO TFLite model
         run: |
           python -m pip install --upgrade pip
           pip install -q "ultralytics[export-litert]" tensorflow-cpu
@@ -28,7 +33,6 @@ jobs:
           import os, shutil
           from ultralytics import YOLO
 
-          print("Downloading yolov8n.pt and exporting to LiteRT...")
           model = YOLO("yolov8n.pt")
           model.export(format="litert", imgsz=640, nms=False)
 
@@ -48,7 +52,6 @@ jobs:
           dest = "app/src/main/assets/yolov8n_custom.tflite"
           shutil.copy(found, dest)
           print(f"Đã copy model: {found} → {dest}")
-          print(f"Kích thước: {os.path.getsize(dest) / (1024*1024):.2f} MB")
           PY
 
       - name: Build debug APK
